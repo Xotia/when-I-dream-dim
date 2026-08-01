@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<title>Liste de mots</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1e1e2e;
+    color: #eee;
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas:
+      ".    top    ."
+      "left center right"
+      ".    bottom .";
+    height: 100vh;
+    width: 100vw;
+  }
+  .word {
+    font-size: clamp(1.5rem, 6vw, 4rem);
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .word.top    { grid-area: top;    align-self: start; margin-top: 1rem; transform: rotate(180deg); }
+  .word.bottom { grid-area: bottom; align-self: end;   margin-bottom: 1rem; transform: rotate(0deg); }
+  .word.left   { grid-area: left;   justify-self: start; margin-left: 1rem; transform: rotate(90deg); }
+  .word.right  { grid-area: right;  justify-self: end;   margin-right: 1rem; transform: rotate(-90deg); }
+
+  .center {
+    grid-area: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .counter {
+    opacity: 0.6;
+    margin-bottom: 1.5rem;
+  }
+  .timer {
+    font-size: 2.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 1rem;
+  }
+  .timer.warning {
+    color: #f38ba8;
+  }
+  .controls {
+    margin-bottom: 1.5rem;
+  }
+  button {
+    font-size: 1.2rem;
+    padding: 0.6rem 1.4rem;
+    margin: 0 0.5rem;
+    border: none;
+    border-radius: 8px;
+    background: #45475a;
+    color: #eee;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  button:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+  button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  #prev, #next {
+    background: #74c7ec;
+    color: #1e1e2e;
+  }
+  #timerStart {
+    background: #a6e3a1;
+    color: #1e1e2e;
+  }
+  #timerPause {
+    background: #f9e2af;
+    color: #1e1e2e;
+  }
+  #timerReset {
+    background: #f38ba8;
+    color: #1e1e2e;
+  }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="word top" data-word></div>
+    <div class="word bottom" data-word></div>
+    <div class="word left" data-word></div>
+    <div class="word right" data-word></div>
+
+    <div class="center">
+      <div class="counter" id="counter"></div>
+      <div class="controls">
+        <button id="prev">← Précédent</button>
+        <button id="next">Suivant →</button>
+      </div>
+      <div class="timer" id="timer">2:00</div>
+      <div>
+        <button id="timerStart">Start</button>
+        <button id="timerPause">Pause</button>
+        <button id="timerReset">Reset</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Mots issus de docs/rules/data/dream-cards.json
+  const words = ["Clé","Bougie","Miroir","Parapluie","Échelle","Boussole","Lanterne","Horloge","Valise","Cage","Trône","Chapeau","Masque","Balai","Corde","Ancre","Plume","Cloche","Coffre","Filet","Longue-vue","Sablier","Encrier","Marionnette","Carrousel","Cerf-volant","Bocal","Éventail","Grelot","Télescope","Château","Forêt","Grotte","Phare","Île","Marché","Cimetière","Grenier","Cave","Labyrinthe","Volcan","Désert","Marais","Falaise","Pont","Tour","Jardin","Cirque","Bibliothèque","Théâtre","Cathédrale","Oasis","Igloo","Moulin","Clairière","Souterrain","Banquise","Ruelle","Observatoire","Épave","Sorcière","Pirate","Fantôme","Dragon","Sirène","Géant","Nain","Fée","Loup-garou","Vampire","Clown","Chevalier","Sphinx","Licorne","Ogre","Squelette","Momie","Elfe","Troll","Magicien","Marionnettiste","Centaure","Gobelin","Alchimiste","Somnambule","Épouvantail","Voyageur","Funambule","Statue","Jumeaux","Peur","Joie","Vertige","Chute","Envol","Frisson","Nostalgie","Confusion","Soulagement","Angoisse","Émerveillement","Fatigue","Étouffement","Poursuite","Lévitation","Paralysie","Chatouille","Apesanteur","Colère","Tristesse","Surprise","Jalousie","Fierté","Honte","Curiosité","Ennui","Excitation","Panique","Sérénité","Égarement","Orage","Arc-en-ciel","Éclipse","Tempête","Brouillard","Tourbillon","Aurore boréale","Avalanche","Tremblement de terre","Marée","Éruption","Neige","Grêle","Foudre","Mirage","Rosée","Sécheresse","Cyclone","Nuage","Étoile filante","Vague","Comète","Geyser","Vent","Inondation","Canicule","Crépuscule","Aube","Pleine lune","Givre","Courir","Voler","Nager","Tomber","Danser","Chanter","Crier","Chuchoter","Grimper","Fuir","Chercher","Se cacher","Rêver","Flotter","Sauter","Ramper","Poursuivre","Se transformer","Voyager","Explorer","Traverser","Escalader","Disparaître","Se réveiller","Naviguer","Construire","Semer","Récolter","Deviner","Attendre","Épée","Bouclier","Couronne","Baguette magique","Livre","Lampe","Tapis","Fauteuil","Échiquier","Poupée","Cadenas","Kaléidoscope","Vitrail","Étendard","Trompette","Violon","Tambour","Amphore","Médaillon","Fiole","Pendule","Chaudron","Sceptre","Loupe","Girouette","Voile","Rame","Hameçon","Aiguille","Dé","Prairie","Vallée","Montagne","Rivière","Cascade","Port","Caverne","Ferme","École","Hôpital","Gare","Aéroport","Usine","Serre","Verger","Vignoble","Palais","Donjon","Temple","Pyramide","Monastère","Auberge","Taverne","Étang","Lagune","Récif","Toundra","Savane","Jungle","Catacombes","Roi","Reine","Prince","Princesse","Bouffon","Ermite","Berger","Pêcheur","Marin","Cowboy","Astronaute","Robot","Extraterrestre","Zombie","Golem","Griffon","Phénix","Kraken","Yéti","Djinn","Chaman","Druide","Barde","Espion","Détective","Acrobate","Jongleur","Dompteur","Naufragé","Explorateur","Amour","Espoir","Désespoir","Culpabilité","Regret","Dégoût","Admiration","Compassion","Impatience","Solitude","Vulnérabilité","Liberté","Oppression","Malaise","Euphorie","Mélancolie","Désorientation","Vide","Plénitude","Étourdissement","Insécurité","Détermination","Timidité","Enthousiasme","Méfiance","Gratitude","Émoi","Frayeur","Bienveillance","Insouciance","Pluie","Rafale","Typhon","Sirocco","Mousson","Blizzard","Ouragan","Séisme","Tsunami","Glissement de terrain","Halo","Parhélie","Bourrasque","Poudrerie","Verglas","Nébuleuse","Météorite","Constellation","Solstice","Équinoxe","Zénith","Crue","Reflux","Ressac","Embruns","Frimas","Bruine","Grésil","Trombe","Averse","Marcher","Sourire","Pleurer","Rire","Dormir","Manger","Boire","Écrire","Lire","Dessiner","Peindre","Plonger","Pêcher","Chasser","Planter","Cueillir","Tisser","Forger","Cuisiner","Réparer","Combattre","Négocier","Prier","Méditer","Observer","Écouter","Toucher","Sentir","Goûter","Sculpter"];
+
+  // Mélange aléatoire (Fisher-Yates) à chaque ouverture de la page
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [words[i], words[j]] = [words[j], words[i]];
+  }
+
+  let index = 0;
+
+  const wordEls = document.querySelectorAll("[data-word]");
+  const counterEl = document.getElementById("counter");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+
+  function render() {
+    wordEls.forEach((el) => (el.textContent = words[index]));
+    counterEl.textContent = `${index + 1} / ${words.length}`;
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === words.length - 1;
+  }
+
+  prevBtn.addEventListener("click", () => {
+    if (index > 0) index--;
+    render();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (index < words.length - 1) index++;
+    render();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") prevBtn.click();
+    if (e.key === "ArrowRight") nextBtn.click();
+  });
+
+  render();
+
+  // Chrono 2 minutes
+  const TIMER_DURATION_MS = 2 * 60 * 1000;
+  const timerEl = document.getElementById("timer");
+  const timerStartBtn = document.getElementById("timerStart");
+  const timerPauseBtn = document.getElementById("timerPause");
+  const timerResetBtn = document.getElementById("timerReset");
+
+  let remainingMs = TIMER_DURATION_MS;
+  let deadline = null; // timestamp at which the timer hits 0, while running
+  let intervalId = null;
+
+  function formatTime(ms) {
+    const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  function renderTimer() {
+    timerEl.textContent = formatTime(remainingMs);
+    timerEl.classList.toggle("warning", remainingMs <= 10000);
+    timerStartBtn.disabled = deadline !== null || remainingMs === 0;
+    timerPauseBtn.disabled = deadline === null;
+    timerResetBtn.disabled = deadline === null && remainingMs === TIMER_DURATION_MS;
+  }
+
+  function tick() {
+    remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) {
+      remainingMs = 0;
+      pauseTimer();
+    }
+    renderTimer();
+  }
+
+  function startTimer() {
+    if (deadline !== null || remainingMs === 0) return;
+    deadline = Date.now() + remainingMs;
+    intervalId = setInterval(tick, 250);
+    renderTimer();
+  }
+
+  function pauseTimer() {
+    if (deadline !== null) {
+      remainingMs = Math.max(0, deadline - Date.now());
+    }
+    clearInterval(intervalId);
+    intervalId = null;
+    deadline = null;
+    renderTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+    deadline = null;
+    remainingMs = TIMER_DURATION_MS;
+    renderTimer();
+  }
+
+  timerStartBtn.addEventListener("click", startTimer);
+  timerPauseBtn.addEventListener("click", pauseTimer);
+  timerResetBtn.addEventListener("click", resetTimer);
+
+  renderTimer();
+</script>
+</body>
+</html>
