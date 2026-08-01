@@ -13,70 +13,86 @@
     font-family: system-ui, sans-serif;
     overflow: hidden;
   }
-  .grid {
-    display: grid;
-    grid-template-columns: min-content 1fr min-content;
-    grid-template-rows: min-content 1fr min-content;
-    grid-template-areas:
-      ".    top    ."
-      "left center right"
-      ".    bottom .";
+  body {
+    display: flex;
+    flex-direction: column;
     height: 100vh;
     height: 100dvh;
     width: 100vw;
-    padding: 0.5rem;
     box-sizing: border-box;
+  }
+
+  /* Zone haute : le carré avec le mot affiché dans les 4 sens de lecture,
+     occupe l'espace restant au-dessus des boutons. */
+  .stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
     align-items: center;
-    justify-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  .square {
+    position: relative;
+    width: min(88vmin, 92vw, calc(100dvh - 220px), 520px);
+    aspect-ratio: 1;
   }
   .word {
-    font-size: clamp(1.6rem, 8vmin, 4.5rem);
+    position: absolute;
     font-weight: 700;
     text-align: center;
-    white-space: nowrap;
     line-height: 1.1;
   }
-  /* Le haut/bas restent du texte horizontal classique. */
-  .word.top    { grid-area: top;    margin-top: 0.5rem; transform: rotate(180deg); }
-  .word.bottom { grid-area: bottom; margin-bottom: 0.5rem; }
+  .word.top, .word.bottom {
+    left: 50%;
+    max-width: 92%;
+    font-size: clamp(1.2rem, 8.5vmin, 3rem);
+  }
+  .word.top    { top: 0.4rem;    transform: translateX(-50%) rotate(180deg); }
+  .word.bottom { bottom: 0.4rem; transform: translateX(-50%); }
+
   /* Gauche/droite utilisent une orientation de texte verticale native (pas un simple
-     transform) pour que la boîte réservée dans la grille soit déjà étroite — un transform
-     seul garde la largeur du texte horizontal et déborde sur le centre en petit écran. */
+     transform) pour que la boîte occupée reste étroite au lieu de garder la largeur
+     du texte horizontal, ce qui débordait par-dessus le reste de l'écran. */
   .word.left, .word.right {
+    top: 50%;
+    max-height: 92%;
     writing-mode: vertical-rl;
     text-orientation: mixed;
-    margin: 0 0.5rem;
+    font-size: clamp(1.2rem, 7vmin, 2.6rem);
   }
-  .word.left  { grid-area: left; }
-  .word.right { grid-area: right; transform: rotate(180deg); }
+  .word.left  { left: 0.4rem;  transform: translateY(-50%); }
+  .word.right { right: 0.4rem; transform: translateY(-50%) rotate(180deg); }
 
-  .center {
-    grid-area: center;
+  /* Bas de l'écran : tous les contrôles regroupés, pour la personne qui gère l'appli. */
+  .controls-bar {
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
   }
   .counter {
     opacity: 0.6;
-    margin-bottom: 1.5rem;
   }
   .timer {
-    font-size: 2.5rem;
+    font-size: 2rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    margin-bottom: 1rem;
   }
   .timer.warning {
     color: #f38ba8;
   }
-  .controls {
-    margin-bottom: 1.5rem;
+  .btn-row {
+    display: flex;
+    gap: 0.5rem;
   }
   button {
-    font-size: 1.2rem;
-    padding: 0.6rem 1.4rem;
-    margin: 0 0.5rem;
+    font-size: 1.1rem;
+    padding: 0.6rem 1.2rem;
     border: none;
     border-radius: 8px;
     background: #45475a;
@@ -110,24 +126,26 @@
 </style>
 </head>
 <body>
-  <div class="grid">
-    <div class="word top" data-word></div>
-    <div class="word bottom" data-word></div>
-    <div class="word left" data-word></div>
-    <div class="word right" data-word></div>
+  <div class="stage">
+    <div class="square">
+      <div class="word top" data-word></div>
+      <div class="word bottom" data-word></div>
+      <div class="word left" data-word></div>
+      <div class="word right" data-word></div>
+    </div>
+  </div>
 
-    <div class="center">
-      <div class="counter" id="counter"></div>
-      <div class="controls">
-        <button id="prev">← Précédent</button>
-        <button id="next">Suivant →</button>
-      </div>
-      <div class="timer" id="timer">2:00</div>
-      <div>
-        <button id="timerStart">Start</button>
-        <button id="timerPause">Pause</button>
-        <button id="timerReset">Reset</button>
-      </div>
+  <div class="controls-bar">
+    <div class="counter" id="counter"></div>
+    <div class="btn-row">
+      <button id="prev">← Précédent</button>
+      <button id="next">Suivant →</button>
+    </div>
+    <div class="timer" id="timer">2:00</div>
+    <div class="btn-row">
+      <button id="timerStart">Start</button>
+      <button id="timerPause">Pause</button>
+      <button id="timerReset">Reset</button>
     </div>
   </div>
 
