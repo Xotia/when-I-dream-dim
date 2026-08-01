@@ -15,8 +15,8 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    grid-template-rows: 1fr auto 1fr;
+    grid-template-columns: min-content 1fr min-content;
+    grid-template-rows: min-content 1fr min-content;
     grid-template-areas:
       ".    top    ."
       "left center right"
@@ -26,17 +26,29 @@
     width: 100vw;
     padding: 0.5rem;
     box-sizing: border-box;
+    align-items: center;
+    justify-items: center;
   }
   .word {
-    font-size: clamp(2rem, 9vmin, 4.5rem);
+    font-size: clamp(1.6rem, 8vmin, 4.5rem);
     font-weight: 700;
     text-align: center;
     white-space: nowrap;
+    line-height: 1.1;
   }
-  .word.top    { grid-area: top;    align-self: start; margin-top: 1rem; transform: rotate(180deg); }
-  .word.bottom { grid-area: bottom; align-self: end;   margin-bottom: 1rem; transform: rotate(0deg); }
-  .word.left   { grid-area: left;   justify-self: start; margin-left: 1rem; transform: rotate(90deg); }
-  .word.right  { grid-area: right;  justify-self: end;   margin-right: 1rem; transform: rotate(-90deg); }
+  /* Le haut/bas restent du texte horizontal classique. */
+  .word.top    { grid-area: top;    margin-top: 0.5rem; transform: rotate(180deg); }
+  .word.bottom { grid-area: bottom; margin-bottom: 0.5rem; }
+  /* Gauche/droite utilisent une orientation de texte verticale native (pas un simple
+     transform) pour que la boîte réservée dans la grille soit déjà étroite — un transform
+     seul garde la largeur du texte horizontal et déborde sur le centre en petit écran. */
+  .word.left, .word.right {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    margin: 0 0.5rem;
+  }
+  .word.left  { grid-area: left; }
+  .word.right { grid-area: right; transform: rotate(180deg); }
 
   .center {
     grid-area: center;
